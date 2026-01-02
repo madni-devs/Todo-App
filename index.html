@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title></title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>TODO APP</h1>
+    <div id="Input-Cont">
+      <input type="text" placeholder="Add Todo..." id="Input-Box" />
+      <button id="Input-Button">ADD</button>
+    </div>
+    <div id="ListParent">
+      <div id="Todo-List"></div>
+    </div>
+    <script>
+      const inputBox = document.getElementById("Input-Box");
+      const inputButton = document.getElementById("Input-Button");
+      const list = document.getElementById("Todo-List");
+
+      const todoData = JSON.parse(localStorage.getItem("todoData")) || [];
+
+      if (!todoData == []) {
+        for (let data of todoData) {
+          let Elem = document.createElement("div");
+          Elem.classList.add("todoDiv");
+          Elem.innerHTML = `<li>${data}</li><button class="delButton">Delete</button>`;
+          list.append(Elem);
+        }
+      }
+
+      const handleButton = () => {
+        if (inputBox.value && !todoData.includes(inputBox.value)) {
+          console.log(inputBox.value);
+          let Elem = document.createElement("div");
+          Elem.classList.add("todoDiv");
+          Elem.innerHTML = `<li>${inputBox.value}</li><button class="delButton">Delete</button>`;
+          list.append(Elem);
+          todoData.push(inputBox.value);
+          console.log(todoData);
+          localStorage.setItem("todoData", JSON.stringify(todoData));
+          inputBox.value = "";
+        } else if (todoData.includes(inputBox.value)) {
+          confirm("Todo alredy exists");
+          inputBox.value = "";
+        }
+      };
+
+      list.addEventListener("click", e => {
+        if (e.target.classList.contains("delButton")) {
+          const item = e.target.parentElement;
+          item.remove();
+          const text = item.querySelector("li").innerText;
+          const index = todoData.indexOf(text);
+          if (index > -1) {
+            todoData.splice(index, 1);
+
+            localStorage.setItem("todoData", JSON.stringify(todoData));
+          }
+        }
+      });
+
+      inputButton.addEventListener("click", handleButton);
+    </script>
+  </body>
+</html>
